@@ -1,2 +1,282 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+      <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Registration Form - Features Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #4f46e5;
+      --error: #e11d48;
+      --success: #10b981;
+      --shadow: 0 2px 6px rgba(0,0,0,.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --card: #141a2a;
+      --text: #e5e7eb;
+      --muted: #a3a3a3;
+      --accent: #8b5cf6;
+      --error: #f87171;
+      --success: #34d399;
+      --shadow: 0 2px 6px rgba(0,0,0,.5);
+    }
+
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      width: min(720px, 90%);
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.25rem 1.5rem;
+      border: 1px solid rgba(0,0,0,.05);
+    }
+
+    h1 { font-size: 1.25rem; margin: .25rem 0 1rem; }
+
+    /* Theme toggle control (between light and dark) */
+    .theme-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+    }
+    .segmented {
+      display: inline-flex;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .segmented button {
+      padding: .4rem .9rem;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .segmented button.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    form {
+      display: grid;
+      gap: .75rem;
+    }
+    label { font-size: .88rem; color: var(--muted); display: block; }
+    input {
+      width: 100%; padding: .6rem .75rem;
+      border-radius: 6px; border: 1px solid #d1d5db;
+      background: white;
+    }
+    [data-theme="dark"] input { background: #0b1220; border-color: #2a2f45; color: #e2e8f0; }
+
+    .field {
+      display: grid; gap: .25rem;
+    }
+    .hint { font-size: .8rem; color: var(--muted); }
+
+    .error { color: var(--error); font-size: .85rem; }
+    .success { color: var(--success); font-size: .95rem; text-align: center; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+
+    .hidden { display: none; }
+
+    .note {
+      font-size: .8rem; color: var(--muted);
+      text-align: center; margin-top: .5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <!-- Theme toggle: placed between light and dark labels -->
+    <div class="theme-controls" aria-label="Theme toggle">
+      <span style="color:var(--muted); font-size:.9rem">Light</span>
+      <div class="segmented" id="themeSeg">
+        <button type="button" id="btnLight" class="active">Light</button>
+        <button type="button" id="btnToggleTheme" aria-label="Toggle theme">Theme</button>
+        <button type="button" id="btnDark">Dark</button>
+      </div>
+      <span style="color:var(--muted); font-size:.9rem">Dark</span>
+    </div>
+
+    <h1>Structure & Data: Create a registration form</h1>
+
+    <form id="regForm" autocomplete="on" novalidate>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" placeholder="Jane Doe" required />
+        <div class="hint" id="nameHint">Please enter your full name.</div>
+        <div class="error" id="nameError" aria-live="polite"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" required />
+        <div class="error" id="emailError" aria-live="polite"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Password" required />
+        <div class="error" id="passwordError" aria-live="polite"></div>
+      </div>
+
+      <div class="row" aria-live="polite">
+        <div class="hint" id="validationMsg" style="align-self:start"></div>
+        <div style="text-align:right" class="hint" id="strengthMsg"></div>
+      </div>
+
+      <button type="submit" style="padding:.6rem 1rem;border-radius:6px;border:1px solid #ddd;background:#f3f4f6;cursor:pointer;font-weight:600">
+        Submit
+      </button>
+      <div class="note">On success, the form will hide and a confirmation will appear.</div>
+    </form>
+
+    <div id="success" class="success hidden" role="status" aria-live="polite">
+      Registration successful! Welcome aboard.
+    </div>
+
+    <div id="log" class="hidden" aria-live="polite"></div>
+  </div>
+
+  <script>
+    // Theme handling
+    const root = document.documentElement;
+    function setTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme','dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    }
+    // initial theme: light
+    setTheme('light');
+    const btnLight = document.getElementById('btnLight');
+    const btnDark = document.getElementById('btnDark');
+    const btnToggleTheme = document.getElementById('btnToggleTheme');
+    function activate(btn) {
+      [btnLight, btnDark].forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    btnLight.addEventListener('click', () => { setTheme('light'); activate(btnLight); });
+    btnDark.addEventListener('click', () => { setTheme('dark'); activate(btnDark); });
+    btnToggleTheme.addEventListener('click', () => {
+      // Simple toggle between light and dark
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      setTheme(current);
+      if (current === 'dark') activate(btnDark); else activate(btnLight);
+    });
+
+    // Registration form logic
+    const form = document.getElementById('regForm');
+    const nameEl = document.getElementById('name');
+    const emailEl = document.getElementById('email');
+    const passEl = document.getElementById('password');
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const validationMsg = document.getElementById('validationMsg');
+    const strengthMsg = document.getElementById('strengthMsg');
+    const successDiv = document.getElementById('success');
+    const logDiv = document.getElementById('log');
+    // Simple validators
+    function isEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function passwordStrength(pw){
+      // basic: at least 8 chars, 1 uppercase, 1 number
+      const hasUpper = /[A-Z]/.test(pw);
+      const hasNum = /[0-9]/.test(pw);
+      const ok = pw.length >= 8 && hasUpper && hasNum;
+      return {ok, hasUpper, hasNum};
+    }
+
+    function validateField() {
+      let valid = true;
+      // Name
+      if (!nameEl.value.trim()) {
+        nameError.textContent = 'Name is required.';
+        valid = false;
+      } else {
+        nameError.textContent = '';
+      }
+      // Email
+      if (!emailEl.value.trim()) {
+        emailError.textContent = 'Email is required.';
+        valid = false;
+      } else if (!isEmail(emailEl.value.trim())) {
+        emailError.textContent = 'Enter a valid email (e.g., user@example.com).';
+        valid = false;
+      } else {
+        emailError.textContent = '';
+      }
+      // Password
+      const pw = passEl.value;
+      const ps = passwordStrength(pw);
+      if (!pw) {
+        passwordError.textContent = 'Password is required.';
+        valid = false;
+      } else if (!ps.ok) {
+        passwordError.textContent = 'Password must be at least 8 chars, 1 uppercase, and 1 number.';
+        valid = false;
+      } else {
+        passwordError.textContent = '';
+      }
+      // dynamic feedback
+      if (pw) {
+        strengthMsg.textContent = ps.ok ? 'Strong password' : (ps.hasUpper && !ps.hasNum ? 'Add a number' : 'Add an uppercase letter and a number');
+      } else {
+        strengthMsg.textContent = '';
+      }
+      validationMsg.textContent = valid ? 'All fields look good.' : '';
+      return valid;
+    }
+
+    // Live validation on input
+    [nameEl, emailEl, passEl].forEach(el => {
+      el.addEventListener('input', () => {
+        validateField();
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validateField()) return;
+
+      // simulate data collection
+      const data = {
+        name: nameEl.value.trim(),
+        email: emailEl.value.trim(),
+        password: passEl.value
+      };
+      // Log to a mock console area (for demonstration)
+      logDiv.textContent = `Submitted: ${JSON.stringify(data)}`;
+      logDiv.style.display = 'block';
+
+      // On success: hide form, show success message
+      form.style.display = 'none';
+      successDiv.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
